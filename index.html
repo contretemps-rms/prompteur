@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f17">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="description" content="Prompteur intelligent qui suit votre voix.">
+  <title>Contretemps Prompteur</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ===================== ACCUEIL ===================== -->
+<section id="ecran-accueil" class="ecran actif" aria-label="Accueil">
+  <header class="entete">
+    <img class="logo" src="icons/icon-192.png" alt="">
+    <div>
+      <h1>Contretemps Prompteur</h1>
+      <p class="sous-titre">Le prompteur qui suit votre voix</p>
+    </div>
+    <button class="btn-icone" data-action="reglages" aria-label="Réglages" data-icone="reglages"></button>
+  </header>
+
+  <div id="alerte-voix" class="alerte" hidden></div>
+
+  <div class="tuiles">
+    <button class="tuile" data-action="nouveau"><span data-icone="plus"></span>Nouveau texte</button>
+    <button class="tuile" data-action="importer"><span data-icone="fichier"></span>Importer un fichier Word</button>
+    <button class="tuile" data-action="bibliotheque"><span data-icone="livre"></span>Bibliothèque</button>
+    <button class="tuile tuile-demo" data-action="demo"><span data-icone="lecture"></span>Essayer la démonstration</button>
+  </div>
+
+  <h2 class="titre-section">Derniers textes utilisés</h2>
+  <div id="liste-recents" class="liste"></div>
+
+  <footer class="pied">
+    <button class="lien" data-action="aide"><span data-icone="aide"></span>Guide d'utilisation</button>
+    <button class="lien" data-action="sauvegarde"><span data-icone="sauvegarde"></span>Sauvegarde</button>
+  </footer>
+</section>
+
+<!-- ===================== BIBLIOTHÈQUE ===================== -->
+<section id="ecran-bibliotheque" class="ecran" aria-label="Bibliothèque">
+  <header class="entete">
+    <button class="btn-icone" data-action="retour" aria-label="Retour" data-icone="retour"></button>
+    <h1>Bibliothèque</h1>
+    <button class="btn" data-action="importer"><span data-icone="fichier"></span>Importer</button>
+    <button class="btn btn-principal" data-action="nouveau"><span data-icone="plus"></span>Nouveau</button>
+  </header>
+  <div class="barre-recherche">
+    <input id="recherche" type="search" placeholder="Rechercher un titre…" autocomplete="off">
+    <select id="tri" aria-label="Trier">
+      <option value="titre">Trier par titre</option>
+      <option value="categorie">Trier par catégorie</option>
+      <option value="recent">Plus récents</option>
+    </select>
+  </div>
+  <div id="filtres-categories" class="puces"></div>
+  <div id="liste-textes" class="liste"></div>
+</section>
+
+<!-- ===================== ÉDITEUR ===================== -->
+<section id="ecran-editeur" class="ecran" aria-label="Éditeur">
+  <header class="entete">
+    <button class="btn-icone" data-action="retour" aria-label="Retour" data-icone="retour"></button>
+    <h1 id="editeur-titre-ecran">Texte</h1>
+    <span id="etat-sauvegarde" class="etat-sauvegarde"></span>
+    <button class="btn btn-principal" data-action="lire-editeur"><span data-icone="lecture"></span>Lire</button>
+  </header>
+  <div class="formulaire">
+    <div class="ligne-champs">
+      <label class="champ">Titre
+        <input id="champ-titre" type="text" placeholder="Titre du texte" autocomplete="off">
+      </label>
+      <label class="champ champ-cat">Catégorie
+        <input id="champ-categorie" type="text" list="liste-categories" placeholder="ex. Discours, Vidéo, Réunion" autocomplete="off">
+        <datalist id="liste-categories"></datalist>
+      </label>
+    </div>
+    <label class="champ champ-texte">Texte
+      <textarea id="champ-contenu" placeholder="Tapez ou collez votre texte ici…" spellcheck="true"></textarea>
+    </label>
+    <div class="barre-editeur">
+      <span id="stats-texte"></span>
+      <button class="btn" data-action="coller"><span data-icone="coller"></span>Coller</button>
+      <button class="btn" data-action="importer-editeur"><span data-icone="fichier"></span>Remplacer par un fichier</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PROMPTEUR ===================== -->
+<section id="ecran-lecture" class="ecran" aria-label="Prompteur">
+  <div id="scene">
+    <div id="defile"><div id="texte"></div></div>
+    <div id="ligne-lecture" aria-hidden="true"><span class="fleche g"></span><span class="fleche d"></span></div>
+    <div id="fin-texte" hidden>Fin du texte</div>
+  </div>
+
+  <header id="barre-haut" class="commandes">
+    <button class="btn-icone" data-action="quitter-lecture" aria-label="Retour" data-icone="retour"></button>
+    <div class="titre-lecture" id="titre-lecture"></div>
+    <div class="segments" id="choix-mode" role="radiogroup" aria-label="Mode de défilement">
+      <button data-mode="voix"><span data-icone="micro"></span>Voix</button>
+      <button data-mode="auto"><span data-icone="auto"></span>Auto</button>
+      <button data-mode="manuel"><span data-icone="main"></span>Manuel</button>
+    </div>
+    <button class="btn-icone" data-action="debut" aria-label="Revenir au début" data-icone="debut"></button>
+    <button class="btn-icone" data-action="reglages" aria-label="Réglages d'affichage" data-icone="reglages"></button>
+    <button class="btn-icone" data-action="plein-ecran" aria-label="Plein écran" data-icone="plein-ecran"></button>
+    <button class="btn-icone" data-action="masquer" aria-label="Masquer les commandes" data-icone="masquer"></button>
+  </header>
+
+  <div id="etat-voix" class="etat-voix" hidden></div>
+
+  <div id="reprendre" class="reprendre" hidden>
+    <button class="btn btn-principal" data-action="reprendre-ici"><span data-icone="cible"></span>Reprendre ici</button>
+    <button class="btn" data-action="suivre-voix" id="btn-suivre"><span data-icone="retour-lecture"></span>Revenir à ma lecture</button>
+  </div>
+
+  <footer id="barre-bas" class="commandes">
+    <button class="gros" data-action="phrase-courante"><span data-icone="relire"></span>Dernière phrase</button>
+    <button class="gros" data-action="paragraphe-prec" data-manuel><span data-icone="para-prec"></span>Paragraphe</button>
+    <button class="gros" data-action="precedent"><span data-icone="precedent"></span>Retour</button>
+    <button class="gros principal" data-action="demarrer" id="btn-demarrer"><span data-icone="lecture"></span><b>Démarrer</b></button>
+    <button class="gros" data-action="suivant"><span data-icone="suivant"></span>Avance</button>
+    <button class="gros" data-action="paragraphe-suiv" data-manuel><span data-icone="para-suiv"></span>Paragraphe</button>
+    <div class="vitesse" data-auto>
+      <button class="gros petit" data-action="moins-vite" aria-label="Moins vite" data-icone="moins"></button>
+      <span id="valeur-vitesse">5</span>
+      <button class="gros petit" data-action="plus-vite" aria-label="Plus vite" data-icone="plus"></button>
+    </div>
+    <button class="gros" data-action="retrouver" data-voix><span data-icone="cible"></span>Retrouver le fil</button>
+    <button class="gros" data-action="micro" id="btn-micro"><span data-icone="micro"></span>Micro</button>
+  </footer>
+
+  <div id="compte" hidden></div>
+</section>
+
+<!-- ===================== FENÊTRES ===================== -->
+<div id="voile" hidden></div>
+
+<div id="fen-reglages" class="fenetre" role="dialog" aria-label="Réglages d'affichage" hidden>
+  <header><h2>Réglages d'affichage</h2><button class="btn-icone" data-action="fermer" data-icone="fermer" aria-label="Fermer"></button></header>
+  <div class="contenu">
+    <p class="etiquette">Utilisation</p>
+    <div class="segments larges" id="choix-profil">
+      <button data-profil="pupitre"><span data-icone="pupitre"></span>Pupitre</button>
+      <button data-profil="camera"><span data-icone="camera"></span>Caméra</button>
+      <button data-profil="formation"><span data-icone="reunion"></span>Formation / réunion</button>
+    </div>
+    <p class="aide-profil" id="desc-profil"></p>
+    <label class="curseur">Taille du texte <output id="o-taille"></output><input type="range" id="r-taille" min="24" max="120" step="2"></label>
+    <label class="curseur">Espacement des lignes <output id="o-interligne"></output><input type="range" id="r-interligne" min="1" max="2.2" step="0.05"></label>
+    <label class="curseur">Marges <output id="o-marges"></output><input type="range" id="r-marges" min="0" max="30" step="1"></label>
+    <label class="curseur">Hauteur de la ligne de lecture <output id="o-ligne"></output><input type="range" id="r-ligne" min="8" max="70" step="1"></label>
+    <label class="curseur">Vitesse du mode automatique <output id="o-vitesse"></output><input type="range" id="r-vitesse" min="1" max="15" step="1"></label>
+    <label class="bascule"><input type="checkbox" id="c-miroir"><span></span>Miroir horizontal (prompteur à vitre)</label>
+    <label class="bascule"><input type="checkbox" id="c-surligner"><span></span>Surligner la phrase en cours</label>
+    <label class="bascule"><input type="checkbox" id="c-masquer"><span></span>Masquer les commandes pendant la lecture</label>
+    <label class="bascule"><input type="checkbox" id="c-compte"><span></span>Compte à rebours avant le défilement automatique</label>
+    <div class="apercu" id="apercu-reglages">Aperçu du texte du prompteur</div>
+    <button class="btn" data-action="reinit-profil">Rétablir les valeurs d'origine de ce profil</button>
+  </div>
+</div>
+
+<div id="fen-message" class="fenetre petite" role="dialog" hidden>
+  <header><h2 id="msg-titre"></h2></header>
+  <div class="contenu" id="msg-texte"></div>
+  <footer id="msg-boutons"></footer>
+</div>
+
+<div id="fen-aide" class="fenetre" role="dialog" aria-label="Guide" hidden>
+  <header><h2>Guide d'utilisation</h2><button class="btn-icone" data-action="fermer" data-icone="fermer" aria-label="Fermer"></button></header>
+  <div class="contenu texte-aide">
+    <h3>Démarrage rapide</h3>
+    <ol>
+      <li>Touchez <b>Importer un fichier Word</b> (ou <b>Nouveau texte</b> pour coller votre discours).</li>
+      <li>Touchez <b>Lire</b> : le prompteur s'ouvre en plein écran.</li>
+      <li>Posez la tablette, touchez <b>Démarrer</b> et commencez à parler. Le texte avance avec votre voix.</li>
+    </ol>
+    <h3>Les trois modes</h3>
+    <p><b>Voix</b> (recommandé) : le texte suit votre lecture, s'arrête quand vous vous taisez et repart quand vous reprenez. Si vous sautez un passage, il le retrouve tout seul après quelques mots.</p>
+    <p><b>Auto</b> : défilement régulier. Réglez la vitesse avec <b>−</b> et <b>+</b>, même pendant la lecture.</p>
+    <p><b>Manuel</b> : faites glisser le texte avec le doigt, ou utilisez les boutons phrase et paragraphe.</p>
+    <h3>Pendant la lecture</h3>
+    <ul>
+      <li><b>Retrouver le fil</b> : cherche immédiatement dans tout le texte le passage que vous êtes en train de lire.</li>
+      <li><b>Dernière phrase</b> : revient au début de la phrase en cours.</li>
+      <li><b>Retour / Avance</b> : phrase précédente ou suivante.</li>
+      <li>Touchez un mot puis <b>Reprendre ici</b> pour repartir de cet endroit.</li>
+      <li>La phrase en cours est surlignée en jaune, les mots déjà lus sont grisés.</li>
+      <li>Commandes masquées : touchez l'écran pour les faire réapparaître.</li>
+      <li>Une télécommande ou une pédale Bluetooth fonctionne : <b>Espace</b> = démarrer/pause, <b>flèches</b> = phrase précédente/suivante.</li>
+    </ul>
+    <h3>Utilisations</h3>
+    <p><b>Pupitre</b> : discours devant un public. <b>Caméra</b> : le texte est placé en haut, près de l'objectif ; activez le <b>miroir</b> si vous utilisez un prompteur à vitre. <b>Formation / réunion</b> : plus de texte visible à l'écran.</p>
+    <h3>Confidentialité</h3>
+    <p>Vos textes restent uniquement sur la tablette. En mode Voix, Chrome transmet le son du micro au service de reconnaissance de Google pour le transformer en mots (sauf si la reconnaissance hors ligne est disponible) ; votre texte, lui, n'est jamais envoyé.</p>
+    <h3>Conseils</h3>
+    <ul>
+      <li>Parlez normalement, à 30–80 cm de la tablette. Évitez les pièces très bruyantes.</li>
+      <li>Android peut émettre un petit « bip » à chaque relance du micro : c'est normal.</li>
+      <li>Sans connexion internet, utilisez le mode Auto ou Manuel.</li>
+      <li>Pensez à faire une <b>Sauvegarde</b> de vos textes de temps en temps.</li>
+    </ul>
+  </div>
+</div>
+
+<div id="fen-sauvegarde" class="fenetre petite" role="dialog" aria-label="Sauvegarde" hidden>
+  <header><h2>Sauvegarde des textes</h2><button class="btn-icone" data-action="fermer" data-icone="fermer" aria-label="Fermer"></button></header>
+  <div class="contenu">
+    <p>Vos textes sont enregistrés automatiquement sur cette tablette. Pour les mettre à l'abri ou les transférer sur un autre appareil, exportez-les dans un fichier.</p>
+    <div class="boutons-colonne">
+      <button class="btn btn-principal" data-action="exporter"><span data-icone="sauvegarde"></span>Exporter tous mes textes</button>
+      <button class="btn" data-action="restaurer"><span data-icone="fichier"></span>Restaurer depuis un fichier</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<input type="file" id="fichier" accept=".docx,.txt,.doc,.md,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden>
+<input type="file" id="fichier-sauvegarde" accept=".json,application/json" hidden>
+
+<script src="js/aligner.js"></script>
+<script src="js/texte.js"></script>
+<script src="js/docx.js"></script>
+<script src="js/store.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/icones.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
